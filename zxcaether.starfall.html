@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starfall — The Last Starfighter</title>
+    <style>
+        body {
+            background-color: #0a1a3f; /* тёмно-синий фон */
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Звёзды падают в слое позади всего контента */
+        #stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none; /* клики проходят сквозь звёзды к кнопке */
+        }
+
+        header, main, footer {
+            position: relative;
+            z-index: 1; /* контент — поверх звёзд */
+        }
+
+        h1 {
+            color: #7ec8ff; /* голубой цвет */
+            font-size: 56px;
+            letter-spacing: 8px;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #ffffff;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        h2 {
+            color: #7ec8ff;
+            font-size: 28px;
+            margin-top: 60px;
+        }
+
+        p {
+            font-size: 18px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .try-title {
+            color: #ffffff;
+            font-size: 22px;
+            margin-top: 60px;
+        }
+
+        /* Крупная кнопка */
+        .download-btn {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 28px 90px;
+            background-color: #7ec8ff;
+            color: #0a1a3f;
+            font-size: 30px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .download-btn:hover {
+            transform: scale(1.07);
+            box-shadow: 0 0 30px rgba(126, 200, 255, 0.8);
+        }
+
+        /* На маленьких экранах кнопка не вылезает за края */
+        @media (max-width: 600px) {
+            .download-btn {
+                padding: 20px 40px;
+                font-size: 22px;
+            }
+        }
+
+        /* Блок отзывов */
+        .reviews {
+            max-width: 650px;
+            margin: 80px auto 0;
+            text-align: left;
+        }
+
+        .reviews h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .review-form {
+            background: rgba(126, 200, 255, 0.08);
+            border: 1px solid rgba(126, 200, 255, 0.4);
+            border-radius: 14px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .review-form label {
+            font-size: 17px;
+            color: #7ec8ff;
+        }
+
+        .review-form input,
+        .review-form textarea {
+            background-color: #0a1a3f;
+            border: 1px solid #7ec8ff;
+            border-radius: 8px;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            padding: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .review-form textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .review-form input:focus,
+        .review-form textarea:focus {
+            box-shadow: 0 0 10px rgba(126, 200, 255, 0.5);
+        }
+
+        .word-counter {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            text-align: right;
+        }
+
+        .word-counter.limit {
+            color: #ff9b9b;
+        }
+
+        .submit-btn {
+            align-self: center;
+            padding: 14px 50px;
+            background-color: #7ec8ff;
+            color: #0a1a3f;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(126, 200, 255, 0.7);
+        }
+
+        /* Список отзывов */
+        .reviews-list {
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .review-item {
+            background: rgba(126, 200, 255, 0.1);
+            border-left: 4px solid #7ec8ff;
+            border-radius: 0 10px 10px 0;
+            padding: 18px 20px;
+        }
+
+        .review-nick {
+            color: #7ec8ff;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .review-date {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .review-text {
+            color: #ffffff;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-top: 10px;
+            white-space: pre-wrap;
+        }
+
+        .no-reviews {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 16px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* Голубой блок с контактами */
+        .contacts {
+            background-color: #7ec8ff;
+            color: #000000;
+            max-width: 600px;
+            margin: 80px auto 40px;
+            padding: 30px 25px;
+            border-radius: 14px;
+        }
+
+        .contacts h3 {
+            margin: 0 0 15px;
+            font-size: 26px;
+        }
+
+        .contacts p {
+            color: #000000;
+            font-size: 17px;
+            line-height: 1.8;
+            margin: 5px auto;
+            max-width: 100%;
+        }
+
+        .contacts a {
+            color: #0a1a3f;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        .contacts a:hover {
+            text-decoration: none;
+        }
+
+        footer {
+            padding-bottom: 20px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="stars"></canvas>
+
+    <header>
+        <h1>STARFALL</h1>
+        <p class="subtitle">Добро пожаловать на сайт игры</p>
+    </header>
+
+    <main>
+        <h2>ОПИСАНИЕ</h2>
+        <p>
+            Starfall (The Last Starfighter) — лёгкая аркада для Windows 10/11.
+            Вы управляете звездолётом, который должен победить 12 вражеских атак.
+            Игра написана на Python 3.13.
+        </p>
+        <ul>
+            <li>Графика: 2Д (1080p)</li>
+            <li>Язык: Русский</li>
+            <li>Кадров/с: 60</li>
+        </ul>
+
+        <p class="try-title">Опробуйте игру:</p>
+        <a class="download-btn" href="https://disk.yandex.ru/d/5ogZd2ofhC6wLA" target="_blank">СКАЧАТЬ С Я.ДИСК</a>
+
+        <div class="reviews">
+            <h2>ОТЗЫВЫ</h2>
+
+            <div class="review-form">
+                <label for="nickname">Ваш никнейм:</label>
+                <input type="text" id="nickname" maxlength="30" placeholder="Введите никнейм">
+
+                <label for="review-text">Ваш отзыв: (до 500 слов)</label>
+                <textarea id="review-text" placeholder="Напишите ваш отзыв об игре..."></textarea>
+                <div class="word-counter" id="word-counter">Слов: 0 / 500</div>
+
+                <button class="submit-btn" id="submit-review">Оставить отзыв</button>
+            </div>
+
+            <div class="reviews-list" id="reviews-list"></div>
+        </div>
+
+        <div class="contacts">
+            <h3>Есть вопросы?</h3>
+            <p>Напиши разработчику и задай ему вопрос:</p>
+            <p>Телеграм: <a href="https://t.me/zxcaether_prime" target="_blank">https://t.me/zxcaether_prime</a></p>
+            <p>Почта: <a href="mailto:dimaseloner@gmail.com">dimaseloner@gmail.com</a></p>
+        </div>
+    </main>
+
+    <footer>
+        © zxcaether for you 2026
+    </footer>
+
+    <script>
+        // ---------- Падающие звёзды ----------
+        const canvas = document.getElementById('stars');
+        const ctx = canvas.getContext('2d');
+
+        let stars = [];
+        const STAR_COUNT = 120; // сколько звёзд падает одновременно
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createStar() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                r: Math.random() * 1.8 + 0.5,
+                speed: Math.random() * 2.5 + 1,
+                opacity: Math.random() * 0.7 + 0.3,
+                drift: Math.random() * 1 - 0.5
+            };
+        }
+
+        function init() {
+            resize();
+            stars = [];
+            for (let i = 0; i < STAR_COUNT; i++) {
+                stars.push(createStar());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let star of stars) {
+                star.y += star.speed;
+                star.x += star.drift;
+
+                if (star.y > canvas.height + 10) {
+                    Object.assign(star, createStar());
+                    star.y = -10;
+                }
+
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(173, 216, 255, ' + star.opacity + ')';
+                ctx.fill();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        init();
+        animate();
+
+        // ---------- Отзывы ----------
+        const nickInput = document.getElementById('nickname');
+        const textInput = document.getElementById('review-text');
+        const submitBtn = document.getElementById('submit-review');
+        const reviewsList = document.getElementById('reviews-list');
+        const wordCounter = document.getElementById('word-counter');
+
+        const MAX_WORDS = 500;
+        const STORAGE_KEY = 'starfall_reviews';
+
+        // Счётчик слов в реальном времени
+        textInput.addEventListener('input', function () {
+            const words = countWords(textInput.value);
+            if (words > MAX_WORDS) {
+                // обрезаем до лимита
+                textInput.value = textInput.value.trim().split(/\s+/).slice(0, MAX_WORDS).join(' ');
+            }
+            const current = countWords(textInput.value);
+            wordCounter.textContent = 'Слов: ' + current + ' / ' + MAX_WORDS;
+            wordCounter.classList.toggle('limit', current >= MAX_WORDS);
+        });
+
+        function countWords(text) {
+            const trimmed = text.trim();
+            if (!trimmed) return 0;
+            return trimmed.split(/\s+/).length;
+        }
+
+        function loadReviews() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveReviews(reviews) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+        }
+
+        function formatDate(iso) {
+            const d = new Date(iso);
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mi = String(d.getMinutes()).padStart(2, '0');
+            return dd + '.' + mm + '.' + yyyy + ' в ' + hh + ':' + mi;
+        }
+
+        function renderReviews() {
+            const reviews = loadReviews();
+            reviewsList.innerHTML = '';
+
+            if (reviews.length === 0) {
+                reviewsList.innerHTML = '<p class="no-reviews">Пока нет отзывов. Станьте первым!</p>';
+                return;
+            }
+
+            // новые — сверху
+            reviews.slice().reverse().forEach(function (r) {
+                const item = document.createElement('div');
+                item.className = 'review-item';
+
+                const nick = document.createElement('div');
+                nick.className = 'review-nick';
+                nick.textContent = r.nickname;
+
+                const date = document.createElement('div');
+                date.className = 'review-date';
+                date.textContent = formatDate(r.date);
+
+                const text = document.createElement('div');
+                text.className = 'review-text';
+                text.textContent = r.text;
+
+                item.appendChild(nick);
+                item.appendChild(date);
+                item.appendChild(text);
+                reviewsList.appendChild(item);
+            });
+        }
+
+        submitBtn.addEventListener('click', function () {
+            const nickname = nickInput.value.trim();
+            const text = textInput.value.trim();
+
+            if (!nickname) {
+                nickInput.focus();
+                nickInput.style.boxShadow = '0 0 10px rgba(255, 155, 155, 0.8)';
+                return;
+            }
+            if (!text) {
+                textInput.focus();
+                textInput.style.boxShadow = '0 0 10px rgba(255, 155, 155, 0.8)';
+                return;
+            }
+
+            const reviews = loadReviews();
+            reviews.push({
+                nickname: nickname,
+                text: text,
+                date: new Date().toISOString()
+            });
+            saveReviews(reviews);
+
+            // очищаем форму
+            nickInput.value = '';
+            textInput.value = '';
+            wordCounter.textContent = 'Слов: 0 / 500';
+            nickInput.style.boxShadow = '';
+            textInput.style.boxShadow = '';
+
+            renderReviews();
+        });
+
+        renderReviews();
+    </script>
+</body>
+</html>
